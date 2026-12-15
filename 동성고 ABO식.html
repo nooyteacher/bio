@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>동성고등학교 생명과학 | ABO식 혈액형 응집 방어 퍼즐</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:#1f2937;background:#f5efe9}
+body.playing{touch-action:none;overscroll-behavior:none;overflow:hidden}
+.screen{position:fixed;inset:0;display:none;overflow:auto;padding:clamp(12px,2.5vw,28px)}
+.screen.active{display:flex;flex-direction:column}
+.card{margin:auto;width:100%;max-width:980px;background:#fff;border-radius:24px;padding:clamp(16px,3vw,32px);box-shadow:0 10px 30px #0002}
+
+/* 학교 및 수업 헤더 배지 스타일 */
+.school-header{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid #f3e8e6}
+.school-logo{width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff}
+.school-logo-fallback{width:38px;height:38px;border-radius:10px;background:#1e3a8a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 2px 6px #1e3a8a44}
+.school-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.school-name{font-weight:800;font-size:clamp(16px,2.2vw,20px);color:#1e3a8a;letter-spacing:-0.02em}
+.subject-badge{background:#eff6ff;color:#1d4ed8;border:1.5px solid #bfdbfe;padding:3px 10px;border-radius:20px;font-size:clamp(12px,1.6vw,14px);font-weight:700}
+
+/* 게임 화면(어두운 배경)용 학교 헤더 */
+.school-header.dark{border-bottom:none;margin-bottom:0;padding-bottom:0;justify-content:flex-start}
+.school-header.dark .school-name{color:#fff}
+.school-header.dark .subject-badge{background:#ffffff20;color:#93c5fd;border-color:#ffffff30}
+.school-header.dark .school-logo{padding:2px;border-radius:10px}
+
+h1{font-size:clamp(24px,3.6vw,36px);text-align:center;margin-bottom:16px}
+h2{font-size:clamp(17px,2.2vw,22px);margin:18px 0 8px}
+p,li{font-size:clamp(15px,2vw,19px);line-height:1.6}
+ul{padding-left:1.2em}
+.box{background:#fff7f5;border:2px solid #f3c6c0;border-radius:16px;padding:14px 16px}
+table{width:100%;border-collapse:collapse;font-size:clamp(14px,1.9vw,18px)}
+th,td{border:1px solid #e5d5d0;padding:8px 10px;text-align:center}
+th{background:#fbe9e6}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.btn{display:block;margin:22px auto 0;min-height:56px;padding:0 40px;border:0;border-radius:30px;background:#d62839;color:#fff;font:800 clamp(17px,2.4vw,22px) inherit;font-family:inherit;box-shadow:0 5px 0 #8f1624;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f1624}
+.btn.sub{background:#6b7280;box-shadow:0 5px 0 #404651}
+.rule{font-size:clamp(17px,2.6vw,24px);font-weight:800;text-align:center;padding:10px;border-radius:12px;background:#fff;margin:6px 0;border:2px solid #d62839;color:#b00020}
+
+/* 블록 */
+.m,.blk{display:inline-grid;place-items:center;font-weight:800;line-height:1}
+.m{width:1.9em;height:1.9em;border-radius:22%;vertical-align:middle;margin:0 .1em;font-size:.85em}
+.blk{width:100%;height:100%;border-radius:22%;font-size:calc(var(--cs,60px)*.42);transition:transform .1s}
+.tA{background:#e53e3e;color:#fff}
+.tB{background:#3182ce;color:#fff}
+.ta{background:#fff;color:#e53e3e;border:.12em solid #e53e3e;border-radius:50%!important}
+.tb{background:#fff;color:#3182ce;border:.12em solid #3182ce;border-radius:50%!important}
+.tX{background:#4a0d17;color:#ff9aa5;box-shadow:inset 0 0 .6em #000}
+.m.tX{font-size:.7em}
+.empty{visibility:hidden}
+
+/* 1단계 다이어그램 */
+.tubeBox{text-align:center;font-size:14px;font-weight:700}
+.tube{width:130px;height:230px;margin:6px auto 0;border:4px solid #9ca3af;border-top:none;border-radius:0 0 65px 65px;overflow:hidden;display:flex;flex-direction:column}
+.plasma{flex:45;background:#fde68a;display:grid;place-content:center;gap:4px}
+.rbc{flex:55;background:#b91c1c;display:grid;place-content:center;gap:4px;color:#fff}
+.tube span{font-size:12px}
+
+/* 2단계 */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.combo{background:#f0f9ff;border:2px solid #bae6fd;border-radius:14px;padding:10px;text-align:center;font-size:clamp(15px,2vw,19px)}
+.combo b{display:block;margin-bottom:4px}
+.fail{background:#2a0a10;color:#fff;border-radius:16px;padding:14px 16px}
+.fail li,.fail p{color:#ffd6db}
+
+/* 3단계 */
+#s3{background:linear-gradient(#0f1b2d,#16263f);color:#fff;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.stats{display:flex;gap:8px}
+.stat{background:#ffffff16;border-radius:14px;padding:5px 14px;text-align:center;min-width:86px}
+.stat small{display:block;font-size:11px;opacity:.75}
+.stat b{font-size:clamp(19px,3vw,28px)}
+
+/* 응급 수혈 미션 배너 */
+.mission-box{background:linear-gradient(135deg,#991b1b,#dc2626);border:2px solid #fca5a5;border-radius:14px;padding:6px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 12px #dc262644}
+.mission-box .tag{background:#fef2f2;color:#b91c1c;font-weight:900;font-size:12px;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.mission-box .target{font-size:clamp(16px,2.2vw,20px);font-weight:900;color:#fff;white-space:nowrap}
+.mission-box .bonus{font-size:12px;color:#fde047;font-weight:800}
+
+.hint{background:#ffffff16;border-radius:14px;padding:5px 12px;font-size:12px}
+.hint .g{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px}
+.bars{display:flex;gap:8px;margin:8px 0;align-items:center}
+.bar{flex:1;height:8px;background:#ffffff22;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#facc15,#34d399);transition:width .2s linear}
+.idle-wrap{display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;white-space:nowrap}
+.idle-bar{width:70px;height:8px;background:#ffffff22;border-radius:6px;overflow:hidden}
+.idle-bar i{display:block;height:100%;width:100%;background:#38bdf8;transition:width .1s linear}
+
+#boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{position:relative;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(8,1fr);background:#0a1424;border-radius:16px;box-shadow:0 0 0 4px #ffffff18;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cell{padding:calc(var(--cs,60px)*.05)}
+.cell.sel .blk{transform:scale(.84);filter:brightness(1.15)}
+.cell.flash .blk{animation:fl .7s}
+@keyframes fl{0%,50%{background:#ff1f3d;box-shadow:0 0 20px #ff1f3d}}
+
+/* 드래그 시 힌트 색상 제거 (단일 노란색 테두리 유지) */
+#selbox{display:none;position:absolute;pointer-events:none;border:3px dashed #facc15;background:#facc1522;border-radius:10px}
+
+.float{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(20px,3vw,32px);color:#6ee7b7;text-shadow:0 2px 6px #000;pointer-events:none;animation:up .9s forwards;z-index:5;white-space:nowrap}
+.float.mission{color:#fde047;font-size:clamp(22px,3.3vw,35px)}
+.float.warn{background:#b00020;color:#fff;padding:10px 22px;border-radius:14px;white-space:nowrap;font-size:clamp(20px,3.2vw,32px);animation:fade 1.4s forwards}
+.float.penalty{background:#1e293b;border:2px solid #f87171;color:#fca5a5;padding:8px 18px;border-radius:12px;font-size:clamp(18px,2.8vw,26px);animation:fade 1.2s forwards}
+@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+@keyframes fade{70%{opacity:1}to{opacity:0}}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#status{height:28px;text-align:center;font-weight:700;padding-top:4px;font-size:15px;color:#e2e8f0}
+#over{position:absolute;inset:0;background:#000c;display:none;place-items:center;z-index:9}
+#over.show{display:grid}
+#over .pn{background:#fff;color:#1f2937;border-radius:24px;padding:28px 36px;text-align:center;max-width:90%}
+#over h1{margin-bottom:8px}
+#over .big{font-size:clamp(36px,6vw,56px);font-weight:900;color:#d62839}
+</style>
+</head>
+<body>
+
+<!-- 1단계 -->
+<section class="screen active" id="s1"><div class="card">
+  <div class="school-header" data-header></div>
+  <h1>🩸 혈액의 구성과 ABO식 혈액형 원리</h1>
+  <div class="box row" style="justify-content:center">
+    <div class="tubeBox">원심분리 🌀
+      <div class="tube">
+        <div class="plasma"><span>혈장(혈청)</span><div><i class="m ta">α</i><i class="m tb">β</i></div></div>
+        <div class="rbc"><span>혈구(적혈구)</span><div><i class="m tA">A</i><i class="m tB">B</i></div></div>
+      </div>
+    </div>
+    <table style="flex:1;min-width:300px">
+      <tr><th>구분</th><th>원심분리 후 위치</th><th>핵심 성분</th></tr>
+      <tr><td>🔴 <b>혈구</b>(적혈구)</td><td>아래로 가라앉음</td><td>막 표면에 <b>응집원</b> <i class="m tA">A</i><i class="m tB">B</i></td></tr>
+      <tr><td>🟡 <b>혈장</b>(혈청)</td><td>위쪽의 투명한 액체</td><td>녹아 있는 <b>응집소</b> <i class="m ta">α</i><i class="m tb">β</i></td></tr>
+    </table>
+  </div>
+  <h2>🧬 혈액형별 구성</h2>
+  <table>
+    <tr><th>혈액형</th><th>적혈구 표면 (응집원)</th><th>혈장 (응집소)</th></tr>
+    <tr><td><b>A형</b></td><td><i class="m tA">A</i></td><td><i class="m tb">β</i></td></tr>
+    <tr><td><b>B형</b></td><td><i class="m tB">B</i></td><td><i class="m ta">α</i></td></tr>
+    <tr><td><b>AB형</b></td><td><i class="m tA">A</i><i class="m tB">B</i></td><td>없음</td></tr>
+    <tr><td><b>O형</b></td><td>없음</td><td><i class="m ta">α</i><i class="m tb">β</i></td></tr>
+  </table>
+  <h2>⚠️ 핵심 규칙</h2>
+  <div class="rule">응집원 <i class="m tA">A</i> + 응집소 <i class="m ta">α</i> = 응집(굳음) 💥</div>
+  <div class="rule">응집원 <i class="m tB">B</i> + 응집소 <i class="m tb">β</i> = 응집(굳음) 💥</div>
+  <button class="btn" onclick="show(2)">다음: 게임 규칙 보기 ▶</button>
+</div></section>
+
+<!-- 2단계 -->
+<section class="screen" id="s2"><div class="card">
+  <div class="school-header" data-header></div>
+  <h1>🎮 게임 방법 🎮</h1> 
+  <p>👆 사과 게임처럼 <b>마우스나 손가락으로 사각형 영역을 드래그</b>해 블록을 선택하세요. 손을 떼기 전까지는 정답 여부를 알려주지 않으니 신중히 판단하세요!</p>
+  <h2>✅ 성공 조건 — 블록 제거 &amp; 득점</h2>
+  <p>영역 안의 블록이 <b>응집 없이 아래 조합 중 하나를 정확히</b> 이루면 사라집니다.</p>
+  <div class="grid2" style="margin-top:8px">
+    <div class="combo"><b>A형 · +10</b><i class="m tA">A</i> + <i class="m tb">β</i></div>
+    <div class="combo"><b>B형 · +10</b><i class="m tB">B</i> + <i class="m ta">α</i></div>
+    <div class="combo"><b>AB형 · +15</b><i class="m tA">A</i> + <i class="m tB">B</i></div>
+    <div class="combo"><b>O형 · +15</b><i class="m ta">α</i> + <i class="m tb">β</i></div>
+  </div>
+  <h2>💥 실패 및 긴장감 규칙</h2>
+  <div class="fail">
+    <ul>
+      <li><b>응집 발생:</b> <i class="m tA">A</i>+<i class="m ta">α</i> 또는 <i class="m tB">B</i>+<i class="m tb">β</i>를 함께 선택하면 블록이 <i class="m tX">🩸</i> <b>굳어버리고 제한 시간이 3초 차감</b>됩니다!</li>
+      <li><b>지연 감점:</b> <b>8초</b> 안에 아무 조합도 찾지 못하면 <b>-5점</b>이 차감됩니다. 빠르게 찾아보세요!</li>
+      <li><b>응급 수혈 미션:</b> 상단에 지정된 혈액형을 완성하면 <b>보너스 +20점</b>을 추가로 획득합니다.</li>
+    </ul>
+  </div>
+  <div class="row" style="justify-content:center;gap:14px">
+    <button class="btn sub" onclick="show(1)">◀ 이전</button>
+    <button class="btn" onclick="show(3)">게임 시작하기 🚀</button>
+  </div>
+</div></section>
+
+<!-- 3단계 -->
+<section class="screen" id="s3">
+  <div class="top">
+    <div class="school-header dark" data-header></div>
+    <div class="stats">
+      <div class="stat"><small>🏆 점수</small><b id="score">0</b></div>
+      <div class="stat"><small>👑 최고 점수</small><b id="best">0</b></div>
+      <div class="stat"><small>⏱️ 남은 시간</small><b id="time">100</b></div>
+    </div>
+    <div class="mission-box">
+      <span class="tag">🚨 응급 수혈</span>
+      <div>
+        <div class="target" id="missionName">O형 필요</div>
+        <div class="bonus">완성 시 +20점 보너스!</div>
+      </div>
+    </div>
+    <div class="hint">📋 혈액형별 구성표
+      <div class="g">
+        <span>A형 <i class="m tA">A</i><i class="m tb">β</i></span>
+        <span>B형 <i class="m tB">B</i><i class="m ta">α</i></span>
+        <span>AB형 <i class="m tA">A</i><i class="m tB">B</i></span>
+        <span>O형 <i class="m ta">α</i><i class="m tb">β</i></span>
+      </div>
+    </div>
+  </div>
+  <div class="bars">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="idle-wrap">
+      <span>⏳ 선택 제한</span>
+      <div class="idle-bar"><i id="idleBar"></i></div>
+    </div>
+  </div>
+  <div id="boardWrap"><div id="board"><div id="selbox"></div></div></div>
+  <div id="status"></div>
+  <div id="over"><div class="pn">
+    <div class="school-header" data-header></div>
+    <h1 id="reason">⏰ 시간 종료!</h1>
+    <p>최종 점수</p><div class="big" id="final">0</div>
+    <p style="margin-top:8px">👑 최고 점수 <b id="finalBest">0</b></p>
+    <p id="record" style="color:#d62839;font-weight:800"></p>
+    <button class="btn" onclick="newGame()">다시 도전하기 🔄</button>
+  </div></div>
+</section>
+
+<script>
+const SCHOOL_NAME = "동성고등학교";
+const SUBJECT_NAME = "생명과학 수업";
+const SCHOOL_LOGO_URL = "https://school.cbe.go.kr/files/2023/06/ds-h/21ba03ba1de54a3e9b96851b5f63d389.png";
+
+document.querySelectorAll('[data-header]').forEach(el => {
+  const logoHtml = SCHOOL_LOGO_URL
+    ? `<img src="${SCHOOL_LOGO_URL}" alt="${SCHOOL_NAME} 로고" class="school-logo" onerror="this.outerHTML='<div class=\\'school-logo-fallback\\'>東</div>'">`
+    : `<div class="school-logo-fallback">東</div>`;
+  el.innerHTML = `
+    ${logoHtml}
+    <div class="school-info">
+      <span class="school-name">${SCHOOL_NAME}</span>
+      <span class="subject-badge">🧬 ${SUBJECT_NAME}</span>
+    </div>
+  `;
+});
+
+const $ = id => document.getElementById(id);
+const COLS = 10, ROWS = 8;
+const TIME = 100;          // 제한 시간 100초
+const IDLE_LIMIT = 8000;   // 8초 안에 선택 못 하면 -5점
+const SYM = {A:'A', B:'B', a:'α', b:'β', X:'🩸'};
+const COMBO = {Ab:['A형',10], Ba:['B형',10], AB:['AB형',15], ab:['O형',15]};
+const TYPES = ['A형', 'B형', 'AB형', 'O형'];
+
+let grid, score = 0, endAt = 0, lastActionAt = 0, tid, playing = false, sel = null, best = 0;
+let missionType = 'O형';
+try { best = +localStorage.getItem('aboBest') || 0; } catch (e) {}
+
+const board = $('board'), selbox = $('selbox'), cells = [];
+for (let i = 0; i < ROWS * COLS; i++) {
+  const d = document.createElement('div');
+  d.className = 'cell'; d.innerHTML = '<div class="blk"></div>';
+  board.insertBefore(d, selbox); cells.push(d);
+}
+
+function show(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's' + n));
+  document.body.classList.toggle('playing', n === 3);
+  if (n === 3) { fit(); newGame(); } else { clearInterval(tid); playing = false; }
+}
+function fit() {
+  const w = $('boardWrap'), cs = Math.floor(Math.min(w.clientWidth / COLS, w.clientHeight / ROWS));
+  if (cs > 0) { board.style.width = cs * COLS + 'px'; board.style.height = cs * ROWS + 'px'; board.style.setProperty('--cs', cs + 'px'); }
+}
+new ResizeObserver(fit).observe($('boardWrap'));
+
+function pickMission() {
+  // 현재 판에서 실제로 만들 수 있는 조합 중 하나를 우선 미션으로 출제
+  const available = new Set();
+  const L = [];
+  grid.forEach((row, r) => row.forEach((v, c) => { if (v && v !== 'X') L.push([r, c, v]); }));
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const key = [L[i][2], L[j][2]].sort().join('');
+    if (!COMBO[key]) continue;
+    const n = {r0:Math.min(L[i][0], L[j][0]), r1:Math.max(L[i][0], L[j][0]), c0:Math.min(L[i][1], L[j][1]), c1:Math.max(L[i][1], L[j][1])};
+    if (evalSel(n).a.length === 2) available.add(COMBO[key][0]);
+  }
+  const pool = available.size ? [...available] : TYPES;
+  const filtered = pool.filter(t => t !== missionType);
+  const nextPool = filtered.length ? filtered : pool;
+  missionType = nextPool[Math.random() * nextPool.length | 0];
+  $('missionName').textContent = `${missionType} 필요`;
+}
+
+function render() {
+  grid.forEach((row, r) => row.forEach((v, c) => {
+    const b = cells[r * COLS + c].firstChild;
+    b.className = 'blk ' + (v ? 't' + v : 'empty');
+    b.textContent = v ? SYM[v] : '';
+  }));
+}
+function updateHud() { $('score').textContent = score; $('best').textContent = Math.max(best, score); }
+
+function evalSel(n) {
+  const a = [];
+  for (let r = n.r0; r <= n.r1; r++) for (let c = n.c0; c <= n.c1; c++) {
+    const v = grid[r][c]; if (v && v !== 'X') a.push([r, c, v]);
+  }
+  const t = new Set(a.map(x => x[2]));
+  if ((t.has('A') && t.has('a')) || (t.has('B') && t.has('b'))) return {k:'clot', a};
+  if (a.length === 2) { const key = a.map(x => x[2]).sort().join(''); if (COMBO[key]) return {k:'ok', a, key}; }
+  return {k:'none', a};
+}
+function hasMove() {
+  const L = [];
+  grid.forEach((row, r) => row.forEach((v, c) => { if (v && v !== 'X') L.push([r, c, v]); }));
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    if (!COMBO[[L[i][2], L[j][2]].sort().join('')]) continue;
+    const n = {r0:Math.min(L[i][0], L[j][0]), r1:Math.max(L[i][0], L[j][0]), c0:Math.min(L[i][1], L[j][1]), c1:Math.max(L[i][1], L[j][1])};
+    if (evalSel(n).a.length === 2) return true;
+  }
+  return false;
+}
+const norm = s => ({r0:Math.min(s.r0, s.r1), r1:Math.max(s.r0, s.r1), c0:Math.min(s.c0, s.c1), c1:Math.max(s.c0, s.c1)});
+
+function cellAt(e) {
+  const b = board.getBoundingClientRect();
+  return {
+    r: Math.max(0, Math.min(ROWS - 1, Math.floor((e.clientY - b.top) / b.height * ROWS))),
+    c: Math.max(0, Math.min(COLS - 1, Math.floor((e.clientX - b.left) / b.width * COLS)))
+  };
+}
+function drawSel() {
+  if (!sel) { selbox.style.display = 'none'; cells.forEach(c => c.classList.remove('sel')); $('status').textContent = ''; return; }
+  const n = norm(sel), ev = evalSel(n);
+  selbox.style.cssText = `display:block;left:${n.c0 / COLS * 100}%;top:${n.r0 / ROWS * 100}%;width:${(n.c1 - n.c0 + 1) / COLS * 100}%;height:${(n.r1 - n.r0 + 1) / ROWS * 100}%`;
+  cells.forEach((c, i) => { const r = i / COLS | 0, k = i % COLS; c.classList.toggle('sel', r >= n.r0 && r <= n.r1 && k >= n.c0 && k <= n.c1); });
+  // 미리보기 정답 힌트를 없애고 선택된 블록 개수만 표시
+  $('status').textContent = ev.a.length ? `선택한 블록 ${ev.a.length}개` : '';
+}
+function pop(text, x, y, cls) {
+  const f = document.createElement('div');
+  f.className = 'float ' + (cls || ''); f.textContent = text;
+  f.style.left = x + '%'; f.style.top = y + '%';
+  board.appendChild(f); setTimeout(() => f.remove(), 1500);
+}
+function finish() {
+  if (!sel) return;
+  const n = norm(sel), ev = evalSel(n); sel = null; drawSel();
+  if (ev.k === 'ok') {
+    const [nm, pt] = COMBO[ev.key];
+    ev.a.forEach(([r, c]) => grid[r][c] = null);
+    lastActionAt = Date.now(); // 무응답 타이머 초기화
+
+    const cx = (n.c0 + n.c1 + 1) / 2 / COLS * 100;
+    const cy = (n.r0 + n.r1 + 1) / 2 / ROWS * 100;
+    if (nm === missionType) {
+      const totalPt = pt + 20;
+      score += totalPt;
+      pop(`🚨 수혈 성공! +${totalPt}`, cx, cy, 'mission');
+      pickMission();
+    } else {
+      score += pt;
+      pop(`+${pt} ${nm}`, cx, cy);
+    }
+  } else if (ev.k === 'clot') {
+    ev.a.forEach(([r, c]) => grid[r][c] = 'X');
+    endAt -= 3000; // 응집 발생 시 3초 차감
+    pop('⚠️ 응집 발생! (-3초)', 50, 45, 'warn');
+    board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
+    ev.a.forEach(([r, c]) => { const el = cells[r * COLS + c]; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 700); });
+  } else if (ev.a.length) {
+    pop('조합이 맞지 않아요', 50, 45, 'warn');
+  } else return;
+
+  render(); updateHud();
+  if (!hasMove()) {
+    const left = grid.flat().some(v => v && v !== 'X');
+    endGame(left ? '🧪 더 이상 만들 조합이 없어요' : '🎉 모든 블록을 정리했어요!');
+  }
+}
+board.addEventListener('pointerdown', e => {
+  if (!playing) return; e.preventDefault(); board.setPointerCapture(e.pointerId);
+  const p = cellAt(e); sel = {r0:p.r, c0:p.c, r1:p.r, c1:p.c}; drawSel();
+});
+board.addEventListener('pointermove', e => { if (!sel) return; const p = cellAt(e); sel.r1 = p.r; sel.c1 = p.c; drawSel(); });
+board.addEventListener('pointerup', finish);
+board.addEventListener('pointercancel', () => { sel = null; drawSel(); });
+board.addEventListener('contextmenu', e => e.preventDefault());
+
+function tick() {
+  if (!playing) return;
+  const now = Date.now();
+  const left = Math.max(0, (endAt - now) / 1000);
+  $('time').textContent = Math.ceil(left);
+  $('time').style.color = left <= 10 ? '#ff6b7a' : '';
+  $('bar').style.width = (left / TIME * 100) + '%';
+
+  // 8초 무응답 감점 체크
+  const idleElapsed = now - lastActionAt;
+  const idleRatio = Math.max(0, 1 - idleElapsed / IDLE_LIMIT);
+  const idleBar = $('idleBar');
+  idleBar.style.width = (idleRatio * 100) + '%';
+  idleBar.style.background = idleRatio < 0.3 ? '#f87171' : '#38bdf8';
+
+  if (idleElapsed >= IDLE_LIMIT) {
+    lastActionAt = now;
+    score = Math.max(0, score - 5);
+    updateHud();
+    pop('⏳ 지연 감점 -5점!', 50, 20, 'penalty');
+  }
+
+  if (left <= 0) endGame('⏰ 시간 종료!');
+}
+function newGame() {
+  do { grid = Array.from({length:ROWS}, () => Array.from({length:COLS}, () => 'ABab'[Math.random() * 4 | 0])); } while (!hasMove());
+  score = 0; sel = null; playing = true;
+  const now = Date.now();
+  endAt = now + TIME * 1000;
+  lastActionAt = now;
+  pickMission();
+  $('over').classList.remove('show'); drawSel(); updateHud(); render();
+  clearInterval(tid); tid = setInterval(tick, 100); tick();
+}
+function endGame(reason) {
+  playing = false; clearInterval(tid); sel = null; drawSel();
+  const isNew = score > best && score > 0;
+  if (isNew) { best = score; try { localStorage.setItem('aboBest', best); } catch (e) {} }
+  updateHud();
+  $('reason').textContent = reason; $('final').textContent = score; $('finalBest').textContent = best;
+  $('record').textContent = isNew ? '🎊 새로운 최고 기록!' : '';
+  $('over').classList.add('show');
+}
+updateHud();
+</script>
+</body>
+</html>
